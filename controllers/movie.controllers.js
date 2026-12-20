@@ -1,4 +1,19 @@
 const Movie = require('../models/movie.model')
+const movieService = require('../services/movie.services')
+
+const errorResponseBody = {
+    error: {},
+    data: {},
+    message: 'Something went wrong, cannot process the requrest',
+    success: false
+}
+
+const successResponseBody = {
+    error: {},
+    data: {},
+    message: 'Succesfully fetched the resource ',
+    success: true
+}
 
 const createMovie = async (req,res) => {
     try{
@@ -51,25 +66,23 @@ const deleteMovie = async ( req, res )=> {
 }
 
 const getMovie = async (req,res)=>{
+
     try{
-        const movie = await Movie.findById(req.params.id)
-        return res.status(200).json({
-            success: true,
-            error: {},
-            data: movie,
-            message: 'Movie fetched successfully',
-            
-        })
+        const response = await movieService.getMovieById(req.params.id)
+
+        if ( response.error ){
+
+            errorResponseBody.error = response.error
+            return res.status(respnose.code).json(errorResponseBody)
+        }
+
+        successResponseBody.data = response
+        return res.status(200).json(successResponseBody)
 
     }catch(error){
         console.log(error)
 
-        res.status(500).json({
-            success: false,
-            error: error,
-            data: {},
-            message: 'Could not fetch movie'
-        })
+        res.status(500).json(errorResponseBody)
     }
 }
 
